@@ -1,6 +1,8 @@
 // Every path is a string: absolute, "~/Documents/x.pdf", or relative to the folder the agent runs in
 // (a name such as "Downloads/x.pdf" is also looked for under each root). Every path must sit inside
-// a root: the home folder and the agent's folder, or what the setting FILES_ROOTS names.
+// a root: the home folder and the agent's folder, or what the setting FILES_ROOTS names, and a folder
+// linked straight into one of those (~/projects -> /mnt/data/projects). A search with no `under`
+// walks the roots but not the linked folders; name one with `under` to search it.
 // A call that is refused or finds nothing returns {error, ...} with what is near it; it does not throw,
 // except for a path outside the roots or a private one (those throw with the reason).
 // `now` on any call is the moment ages are measured from (an ISO date); leave it out for the real time.

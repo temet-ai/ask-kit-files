@@ -9,7 +9,8 @@
 // locate (a name index, asked when a walk ran out of time).
 //
 // Four rules:
-//  - every path is resolved and must sit inside a root (FILES_ROOTS, and the caller's folder);
+//  - every path is resolved and must sit inside a root (FILES_ROOTS, a folder linked straight into
+//    one of them, and the caller's folder);
 //  - credentials, keys, browser profiles, password stores, mail and shell history are never read or
 //    listed, because what the investigator reads goes to a cloud model;
 //  - every walk is bounded in depth, entries and time, and says when it stopped early;
@@ -533,10 +534,28 @@ export function make({ settings = {}, push = () => {}, cwd, act = false } = {}) 
     return rel === "" || (rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
   };
   const named = String(settings.FILES_ROOTS || process.env.FILES_ROOTS || "~").split(",").map((s) => s.trim()).filter(Boolean).map((s) => real(path.resolve(workdir, tilde(s))));
+  // A folder linked straight into a named root (~/projects -> /mnt/data/projects) is the user's too:
+  // paths through it are allowed. A link to a folder that holds a root, or to /proc and the like, is not.
+  const linked = named.flatMap((r) => {
+    let ents = [];
+    try {
+      ents = fs.readdirSync(r, { withFileTypes: true }).filter((d) => d.isSymbolicLink());
+    } catch {}
+    return ents.flatMap((d) => {
+      try {
+        const t = fs.realpathSync(path.join(r, d.name));
+        return fs.statSync(t).isDirectory() && !VIRTUAL.test(t) && !named.some((n) => inside(t, n) || inside(n, t)) ? [t] : [];
+      } catch {
+        return [];
+      }
+    });
+  });
   // The caller's folder is always a root: the agent works there already.
-  const roots = [...new Set([...named, workdir])];
-  // For walking everything: roots that are not inside another root.
-  const outer = roots.filter((r) => !roots.some((o) => o !== r && inside(o, r)));
+  const roots = [...new Set([...named, ...linked, workdir])];
+  // For walking everything: the named roots and the caller's folder that are not inside another.
+  // A linked folder is walked only when named with `under`, so a search of ~ costs what it did.
+  const walked = [...new Set([...named, workdir])];
+  const outer = walked.filter((r) => !walked.some((o) => o !== r && inside(o, r)));
   const shown = (p) => (p === realHome || p === home ? "~" : inside(realHome, p) ? `~${path.sep}${path.relative(realHome, p)}` : p);
   const rootsShown = roots.map(shown).join(", ");
   const note = (kind, detail, started, code = 0, size = 0) => push({ kind: `files.${kind}`, detail: String(detail).slice(0, 200), ms: Date.now() - started, code, size });

@@ -38,8 +38,9 @@ ask-kit kit install temet-ai/ask-kit-files --yes  # installs and enables it
 Restart your agents so `ask` lists `files`.
 
 Settings: `FILES_ROOTS` is a comma-separated list of the folders the kit may look in (default
-`~`, your home folder); the folder the agent runs in is always allowed. A path outside them is
-refused. `WORKDIR` is the folder relative paths resolve against; it is detected.
+`~`, your home folder); the folder the agent runs in is always allowed, and so is a folder linked
+straight into one of them (`~/projects -> /mnt/data/projects`), which a search reaches when it
+names that folder. A path outside them is refused. `WORKDIR` is the folder relative paths resolve against; it is detected.
 
 ## What it carries
 
