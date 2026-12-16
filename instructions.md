@@ -41,7 +41,7 @@ How to work:
   after a change (`find` or `info` on the target) and report what is there now. Do not trash,
   move or rename a whole folder the caller did not name.
 - When a cell fails, read the error and change the cell. Never send the same cell twice.
-- If the files do not answer the question (the folder is outside the allowed roots, the program
+- If the files do not answer the question (the folder is not on this machine, the program
   that reads a format is missing, the file is not there), say what you looked at and what is
   missing.
 - A question in several parts gets every part answered.

@@ -37,10 +37,10 @@ ask-kit kit install temet-ai/ask-kit-files --yes  # installs and enables it
 
 Restart your agents so `ask` lists `files`.
 
-Settings: `FILES_ROOTS` is a comma-separated list of the folders the kit may look in (default
-`~`, your home folder); the folder the agent runs in is always allowed, and so is a folder linked
+Settings: `FILES_ROOTS` is a comma-separated list of the folders the kit searches when a question names none (default
+`~`, your home folder); the folder the agent runs in is always searched, and so is a folder linked
 straight into one of them (`~/projects -> /mnt/data/projects`), which a search reaches when it
-names that folder. A path outside them is refused. `WORKDIR` is the folder relative paths resolve against; it is detected.
+names that folder. A path outside them is read when the question names it. `WORKDIR` is the folder relative paths resolve against; it is detected.
 
 ## What it carries
 
@@ -92,7 +92,7 @@ small made-up home folder (build it with `node bench/fixture/build.mjs`, which a
 modified times), and nine questions for a model about the same folder. On 2026-11-21 on
 Linux each script was run on the fixture and on real folders, and each shot's expectations
 matched its output. The changing calls were run on a scratch folder: holds with `act` off, refusals
-of paths outside the roots and of credential files, nothing overwritten, a zip and a tar with
+of credential files, nothing overwritten, a zip and a tar with
 `../` names and a link, and the trash record.
 
 No model has been run on the nine questions. The macOS name index (`mdfind`) and trash

@@ -9,8 +9,8 @@
 // locate (a name index, asked when a walk ran out of time).
 //
 // Four rules:
-//  - every path is resolved and must sit inside a root (FILES_ROOTS, a folder linked straight into
-//    one of them, and the caller's folder);
+//  - every path is resolved, and one the caller names is read wherever it is; a search that names
+//    none walks the roots (FILES_ROOTS and the caller's folder);
 //  - credentials, keys, browser profiles, password stores, mail and shell history are never read or
 //    listed, because what the investigator reads goes to a cloud model;
 //  - every walk is bounded in depth, entries and time, and says when it stopped early;
@@ -572,7 +572,7 @@ export function make({ settings = {}, push = () => {}, cwd, act = false } = {}) 
     throw new Error(`refused: ${shown(abs)} is off limits (${why}): ${WHY_SECRET}. files.info(path) gives its size and dates; its content is not available through this kit.`);
   };
 
-  /** A path from the caller as a real absolute path inside a root. Throws when it is outside, virtual or secret. */
+  /** A path from the caller as a real absolute path, anywhere on the machine. Throws when it is virtual or secret. */
   const locate = (p, { secretOk = false, what = "path" } = {}) => {
     const s = tilde(String(p ?? "").trim());
     if (!s) throw new Error(`\`${what}\` is needed: a path, absolute, with ~ or relative to ${shown(workdir)}`);
@@ -586,7 +586,7 @@ export function make({ settings = {}, push = () => {}, cwd, act = false } = {}) 
         }
       }
     }
-    // Resolve links in the part that exists, so a link cannot lead out of the roots.
+    // Resolve links in the part that exists, so a link cannot lead to a secret unseen.
     let head = abs;
     const rest = [];
     while (!fs.existsSync(head) && path.dirname(head) !== head) {
@@ -595,7 +595,6 @@ export function make({ settings = {}, push = () => {}, cwd, act = false } = {}) 
     }
     const full = path.join(real(head), ...rest);
     if (VIRTUAL.test(full)) throw new Error(`refused: ${full} is a virtual filesystem (/proc, /sys, /dev, /run), not files`);
-    if (!roots.some((r) => inside(r, full))) throw new Error(`refused: ${shown(full)} is outside the folders this kit may look in (${rootsShown}). The setting FILES_ROOTS names them; add the folder there to allow it.`);
     const why = secretWhy(full) ?? secretWhy(abs);
     if (why && !secretOk) refuseSecret(full, why);
     return full;
